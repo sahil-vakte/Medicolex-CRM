@@ -1,0 +1,24 @@
+[Unit]
+Description=Medicolex CRM test application
+After=network.target
+
+[Service]
+Type=simple
+User=medicolex-crm
+Group=medicolex-crm
+WorkingDirectory=/srv/medicolex-crm/current
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+EnvironmentFile=/srv/medicolex-crm/shared/app.env
+ExecStart=/opt/medicolex-node/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3036
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/medicolex-crm/shared /srv/medicolex-crm/current/.next/cache
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
