@@ -182,39 +182,32 @@ scripts/seed.ts   Dummy data covering every stage of the case lifecycle
 | `npm run jobs` | Run the scheduled jobs once |
 
 
-## CRM test deployment
+## Deployed domains
 
-- URL: http://92.205.160.39:8081/crm
-- Runtime: Node 22; production build uses `NEXT_PUBLIC_BASE_PATH=/crm`.
-- Dedicated service: `medicolex-crm`; application port: `127.0.0.1:3036`.
-- Release directory: `/srv/medicolex-crm/current`.
-- Persistent data, encrypted files, and environment: `/srv/medicolex-crm/shared`.
-- Original database and encrypted files are backed up together in `/srv/medicolex-crm/backups`.
-- No automated scheduled jobs are enabled, to preserve the supplied test scenarios.
-- Source control excludes the database, storage, patient links, and deployment secrets.
-- Keep `FILE_ENCRYPTION_KEY` unchanged while using the existing encrypted files.
-- Test two-step codes are displayed on screen (`DEV_SHOW_CODES=true`).
-- Browser microphone recording requires HTTPS; the requested HTTP test address supports file uploads but not microphone capture in ordinary browsers.
+- Website: https://medicolex.co.uk
+- CRM: https://app.medicolex.co.uk
+- `www.medicolex.co.uk` redirects to the main website.
+- HTTP requests and legacy `http://92.205.160.39:8081` links redirect to HTTPS. Legacy `/crm` paths redirect to the CRM subdomain.
 
-To update code, prepare a new release, link the shared `.env`, run `npm ci` and `npm run build` with Node 22, then update `current` and restart `medicolex-crm`. Do not run the `setup`, `seed`, `reset`, or `jobs` commands during deployment.
+### CRM operations
 
+- Runtime: Node 22 (`.nvmrc`). Build with `NEXT_PUBLIC_BASE_PATH` empty and `APP_URL=https://app.medicolex.co.uk`.
+- Service: `medicolex-crm-app`; listener: `127.0.0.1:3037`.
+- Active release: `/srv/medicolex-crm/domain-current`.
+- Environment: `/srv/medicolex-crm/shared/domain.env`.
+- Persistent database and encrypted files: `/srv/medicolex-crm/shared/data` and `/srv/medicolex-crm/shared/storage`.
+- Original supplied data and previous server configurations: `/srv/medicolex-crm/backups`.
+- The former `medicolex-crm` service is disabled; its release is retained for rollback.
+- No automated application jobs are enabled, to preserve test scenarios. Do not run `setup`, `seed`, `reset`, or `jobs` during deployment.
+- Keep `FILE_ENCRYPTION_KEY` unchanged while using the existing encrypted files. Source control excludes data, files, patient links, and secrets.
+- Existing test accounts remain valid; test two-step codes are displayed on screen (`DEV_SHOW_CODES=true`).
 
-Deployment verification: production builds passed locally and on the server. HTTP checks passed for admin, solicitor, and doctor password/2FA login, dashboards, case lists, and logout, plus an encrypted document download and cases CSV export. The original business-data tables were compared against the backup and remained unchanged (12 users, 22 cases, 136 files). Login testing adds normal session, notification, and audit records. Browser visual testing was unavailable in the deployment session.
+Nginx domain configuration is in `deploy/nginx-domains.conf`; legacy redirects are in `deploy/nginx-legacy-redirects.conf`. Certificates cover the apex, www, and app hostnames. Certbot automatic renewal and the Nginx reload hook are configured on the server. The initial certificate expires on 25 February 2027.
+
+To update CRM code, build a new release using Node 22 and the shared domain environment, switch `domain-current`, and restart `medicolex-crm-app`. Preserve the shared database and storage. The public website uses its separate GitHub Actions deployment in `sahil-vakte/Medicolex`, with `SITE_URL=https://medicolex.co.uk`.
+
+### Verification
+
+On 27 November 2026, production builds and the website deployment workflow passed. HTTPS checks passed for admin, solicitor, and doctor password/2FA login, dashboards, case lists, and logout, plus an encrypted document download and cases CSV export. Website canonical URLs, sitemap, TLS validation, www redirects, and HTTP redirects were verified. The database passed integrity checks and contains 12 users, 22 cases, and 136 file records. No reset or reseed was performed; ongoing test changes remain in the shared database. Browser visual testing was unavailable in this session.
 
 The locked dependency audit reports 3 findings (2 high, 1 moderate), involving Nodemailer and PostCSS/Next. Major-version upgrades were not applied as part of this test deployment; SMTP is unconfigured. Review these dependencies before production use.
-
-
-## Domain setup (DNS pending)
-
-Requested addresses are `https://medicolex.co.uk` for the public website and `https://app.medicolex.co.uk` for the CRM.
-
-Server preparation completed on 27 November 2026:
-- Nginx virtual hosts for `medicolex.co.uk`, `www.medicolex.co.uk`, and `app.medicolex.co.uk` are installed on port 80.
-- The root-path CRM build runs as `medicolex-crm-app` on `127.0.0.1:3037`, from `/srv/medicolex-crm/domain-current` with `/srv/medicolex-crm/shared/domain.env`.
-- It uses the existing shared database, encrypted files, and encryption key. The original `/crm` service remains available until domain cutover is verified.
-- Direct Host-header checks returned HTTP 200 for the website and the CRM login; the root-path CRM production build passed.
-- The website repository Actions variable `SITE_URL` and server `NEXT_PUBLIC_SITE_URL` are set to `https://medicolex.co.uk`. Its static canonical URLs still require a new build after DNS/TLS setup.
-
-Required GoDaddy DNS changes: replace both existing apex A values with `92.205.160.39`, add `app A 92.205.160.39`, and retain `www CNAME medicolex.co.uk`.
-
-After DNS resolves correctly: obtain valid certificates using the webroot `/srv/medicolex-domains/acme`, enable HTTPS and HTTP-to-HTTPS redirects, rebuild/deploy the public website with its canonical URL (use a new release; the existing deployment script reuses directories keyed by commit), verify HTTPS login and file downloads, and then redirect the old CRM address to the new subdomain. Do not reset or reseed data.
