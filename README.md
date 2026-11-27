@@ -197,3 +197,8 @@ scripts/seed.ts   Dummy data covering every stage of the case lifecycle
 - Browser microphone recording requires HTTPS; the requested HTTP test address supports file uploads but not microphone capture in ordinary browsers.
 
 To update code, prepare a new release, link the shared `.env`, run `npm ci` and `npm run build` with Node 22, then update `current` and restart `medicolex-crm`. Do not run the `setup`, `seed`, `reset`, or `jobs` commands during deployment.
+
+
+Deployment verification: production builds passed locally and on the server. HTTP checks passed for admin, solicitor, and doctor password/2FA login, dashboards, case lists, and logout, plus an encrypted document download and cases CSV export. The original business-data tables were compared against the backup and remained unchanged (12 users, 22 cases, 136 files). Login testing adds normal session, notification, and audit records. Browser visual testing was unavailable in the deployment session.
+
+The locked dependency audit reports 3 findings (2 high, 1 moderate), involving Nodemailer and PostCSS/Next. Major-version upgrades were not applied as part of this test deployment; SMTP is unconfigured. Review these dependencies before production use.
