@@ -4,9 +4,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { 50: '#eef6f8', 100: '#d5e9ee', 200: '#acd3dd', 300: '#7bb7c7', 400: '#4a97ac', 500: '#2f7b91', 600: '#24637a', 700: '#1f5164', 800: '#1d4454', 900: '#1b3947' },
-        accent: { 500: '#c8963e', 600: '#a97a2d' },
+        brand: { 50: '#eff5fa', 100: '#dce7f1', 200: '#b9cce0', 300: '#8eaac8', 400: '#6485ac', 500: '#43658e', 600: '#2b4b72', 700: '#1c385b', 800: '#122c4c', 900: '#0B1F3A', 950: '#07162a' },
+        accent: { 50: '#e9faf8', 100: '#c9f3ef', 500: '#00C2B8', 600: '#007A74', 700: '#00645f' },
+        coral: { 50: '#fff1ee', 100: '#ffe0da', 500: '#FF6B5A', 600: '#C93A2B' },
+        canvas: '#F3F6F8',
       },
+      fontFamily: { sans: ['Manrope', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
     },
   },
   plugins: [],

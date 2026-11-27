@@ -24,7 +24,7 @@ export default async function DoctorHome({ searchParams }: { searchParams: Promi
       {d?.indemnity_expiry && d.indemnity_expiry <= addDays(todayLocal(), 30) && (
         <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Your indemnity insurance {d.indemnity_expiry < todayLocal() ? 'expired' : 'expires'} on {fmtDate(d.indemnity_expiry)}. <Link href="/doctor/profile" className="link">Upload your renewal</Link> – you cannot be offered new cases with expired documents.</div>
       )}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
         <Stat label="New offers" value={n(`SELECT COUNT(*) n FROM offers WHERE doctor_id = ? AND status = 'pending'`)} href="/doctor/offers" tone="amber" />
         <Stat label="Upcoming appointments" value={appts.length} />
         <Stat label="Reports needing action" value={action.length} tone={action.length ? 'red' : undefined} />

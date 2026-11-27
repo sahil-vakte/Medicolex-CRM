@@ -24,16 +24,20 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const lastJobs = getSetting('last_jobs_run');
   return (
     <>
-      <PageHeader title="Operations dashboard" subtitle={`Today, ${today}`} actions={<Link className="btn-primary" href="/admin/cases/new">New case</Link>} />
+      <PageHeader title="Operations dashboard" subtitle="Your cases, team and finances at a glance." actions={<Link className="btn-primary" href="/admin/cases/new">New case</Link>} />
       <Flash sp={sp} />
-      {!lastJobs && <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Scheduled jobs (reminders, chasers, offer expiry) have not run yet. Set up a cron job or <Link className="link" href="/admin/settings?tab=jobs">run them now</Link>.</div>}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-6">
+      {!lastJobs && <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">Automatic reminders are not enabled. <Link className="link" href="/admin/settings?tab=jobs">Review scheduled tasks</Link> in Settings.</div>}
+      <h2 className="section-label">Case priorities <span className="text-xs font-medium text-slate-500">· What needs your attention</span></h2>
+      <div className="mb-7 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3">
         <Stat label="Awaiting allocation" value={n(`SELECT COUNT(*) n FROM cases WHERE status = 'awaiting_allocation'`)} href="/admin/allocation" tone="amber" />
         <Stat label="Offers pending" value={n(`SELECT COUNT(*) n FROM offers WHERE status = 'pending'`)} href="/admin/cases?status=offered" />
         <Stat label="Awaiting booking" value={n(`SELECT COUNT(*) n FROM cases WHERE status IN ('awaiting_booking','dna')`)} href="/admin/cases?status=awaiting_booking" />
         <Stat label="QA / release" value={n(`SELECT COUNT(*) n FROM reports WHERE status IN ('in_qa','signed')`)} href="/admin/qa" tone="amber" />
         <Stat label="Turnaround at risk" value={risky.length} href="/admin/cases?risk=1" tone={risky.length ? 'red' : undefined} />
         <Stat label="Post-report requests" value={n(`SELECT COUNT(*) n FROM post_requests WHERE status = 'submitted'`)} href="/admin/requests" />
+      </div>
+      <h2 className="section-label">Business overview <span className="text-xs font-medium text-slate-500">· Finance & people</span></h2>
+      <div className="mb-7 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 xl:grid-cols-3">
         <Stat label="Billed this month" value={money(billed)} href="/admin/invoices" />
         <Stat label="Collected this month" value={money(collected)} tone="green" />
         <Stat label="Owed to Medicolex" value={money(owed)} href="/admin/invoices?status=open" />
@@ -43,7 +47,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       </div>
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <Card title="Appointments today and tomorrow">
-          {!appts.length ? <Empty>None.</Empty> : <ul className="divide-y divide-slate-100 text-sm">{appts.map((a) => <li key={a.case_id + a.start_at} className="flex justify-between py-2"><span>{fmtDateTime(a.start_at)} · {a.venue} · {a.doctor}</span><Link className="link" href={`/admin/cases/${a.case_id}`}>{a.reference}</Link></li>)}</ul>}
+          {!appts.length ? <Empty>No appointments scheduled for today or tomorrow.</Empty> : <ul className="divide-y divide-slate-100 text-sm">{appts.map((a) => <li key={a.case_id + a.start_at} className="flex justify-between py-2"><span>{fmtDateTime(a.start_at)} · {a.venue} · {a.doctor}</span><Link className="link" href={`/admin/cases/${a.case_id}`}>{a.reference}</Link></li>)}</ul>}
         </Card>
         <Card title="Recent activity">
           <ul className="divide-y divide-slate-100 text-sm">{activity.map((a, i) => <li key={i} className="py-2"><Link className="link" href={`/admin/cases/${a.case_id}`}>{a.reference}</Link> {a.message}<div className="text-xs text-slate-400">{fmtUtc(a.created_at)}</div></li>)}</ul>

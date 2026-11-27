@@ -1,7 +1,9 @@
-import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFFont, PDFImage, PDFPage, StandardFonts, rgb } from 'pdf-lib';
+import fs from 'fs';
+import path from 'path';
 
-const BRAND = rgb(0.122, 0.318, 0.392); // #1f5164
-const ACCENT = rgb(0.784, 0.588, 0.243);
+const BRAND = rgb(11 / 255, 31 / 255, 58 / 255);
+const ACCENT = rgb(0, 194 / 255, 184 / 255);
 const INK = rgb(0.13, 0.15, 0.17);
 const MUTED = rgb(0.42, 0.45, 0.48);
 const RULE = rgb(0.85, 0.87, 0.89);
@@ -29,7 +31,7 @@ export type Block =
 export type DocOptions = { title: string; subtitle?: string; footerRef: string; company: string; legalLine: string; watermark?: string };
 
 class Writer {
-  doc!: PDFDocument; font!: PDFFont; bold!: PDFFont; page!: PDFPage; y = 0;
+  doc!: PDFDocument; font!: PDFFont; bold!: PDFFont; page!: PDFPage; logo!: PDFImage; y = 0;
   W = 595.28; H = 841.89; M = 56;
   constructor(public opts: DocOptions) {}
   async init() {
@@ -39,14 +41,16 @@ class Writer {
     this.doc.setProducer('Medicolex Platform');
     this.font = await this.doc.embedFont(StandardFonts.Helvetica);
     this.bold = await this.doc.embedFont(StandardFonts.HelveticaBold);
+    this.logo = await this.doc.embedPng(fs.readFileSync(path.join(process.cwd(), 'public/brand/logo-print.png')));
     this.newPage(true);
   }
   newPage(first = false) {
     this.page = this.doc.addPage([this.W, this.H]);
     this.page.drawRectangle({ x: 0, y: this.H - 6, width: this.W, height: 6, color: BRAND });
-    this.page.drawText(safe(this.opts.company.toUpperCase()), { x: this.M, y: this.H - 34, size: 10, font: this.bold, color: BRAND });
+    const logoSize = this.logo.scaleToFit(138, 38);
+    this.page.drawImage(this.logo, { x: this.M, y: this.H - 50, ...logoSize });
     this.page.drawText(safe(this.opts.footerRef), { x: this.W - this.M - this.font.widthOfTextAtSize(safe(this.opts.footerRef), 8), y: this.H - 33, size: 8, font: this.font, color: MUTED });
-    this.y = this.H - 56;
+    this.y = this.H - 66;
     if (this.opts.watermark) {
       this.page.drawText(safe(this.opts.watermark), { x: 120, y: 300, size: 72, font: this.bold, color: rgb(0.9, 0.9, 0.9), rotate: { type: 'degrees' as any, angle: 35 } as any, opacity: 0.5 });
     }

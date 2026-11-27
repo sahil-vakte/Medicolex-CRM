@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import React from 'react';
+import Icon from './Icon';
 
 export function PageHeader({ title, subtitle, actions, back }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string } }) {
   return (
-    <div className="mb-6">
+    <div className="page-heading">
       {back && <Link href={back.href} className="mb-2 inline-block text-sm text-slate-500 hover:text-slate-700">← {back.label}</Link>}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1>{title}</h1>
-          {subtitle && <div className="mt-1 text-sm text-slate-500">{subtitle}</div>}
+          {subtitle && <div className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{subtitle}</div>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
@@ -20,12 +21,12 @@ export function Card({ title, children, actions, className = '', pad = true }: {
   return (
     <section className={`card ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <h2 className="text-base">{title}</h2>
           {actions}
         </div>
       )}
-      <div className={pad ? 'p-5' : ''}>{children}</div>
+      <div className={pad ? 'p-5 sm:p-6' : ''}>{children}</div>
     </section>
   );
 }
@@ -50,19 +51,19 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 }
 
 export function Stat({ label, value, sub, href, tone }: { label: string; value: React.ReactNode; sub?: React.ReactNode; href?: string; tone?: 'red' | 'amber' | 'green' }) {
-  const color = tone === 'red' ? 'text-red-600' : tone === 'amber' ? 'text-amber-600' : tone === 'green' ? 'text-emerald-600' : 'text-slate-900';
+  const color = tone === 'red' ? 'text-red-600' : tone === 'amber' ? 'text-amber-600' : tone === 'green' ? 'text-emerald-600' : 'text-brand-900';
   const inner = (
-    <div className="card-pad h-full">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={`mt-1 text-2xl font-semibold ${color}`}>{value}</div>
+    <div className="stat-card" data-tone={tone}>
+      <div className="flex items-start justify-between gap-3"><div className="text-sm font-semibold leading-5 text-slate-500">{label}</div>{href && <Icon name="chevron" className="h-4 w-4 shrink-0 text-slate-400" />}</div>
+      <div className={`stat-value ${color}`}>{value}</div>
       {sub && <div className="mt-1 text-xs text-slate-500">{sub}</div>}
     </div>
   );
-  return href ? <Link href={href} className="block no-underline hover:opacity-90">{inner}</Link> : inner;
+  return href ? <Link href={href} className="block h-full rounded-2xl no-underline">{inner}</Link> : inner;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-md border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{children}</div>;
+  return <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-6 py-10 text-center text-sm leading-6 text-slate-500">{children}</div>;
 }
 
 export function Flash({ sp }: { sp?: Record<string, string | string[] | undefined> }) {
@@ -80,10 +81,10 @@ export function Flash({ sp }: { sp?: Record<string, string | string[] | undefine
 
 export function Tabs({ tabs, active, base }: { tabs: { key: string; label: string; count?: number }[]; active: string; base: string }) {
   return (
-    <div className="mb-5 flex flex-wrap gap-1 border-b border-slate-200">
+    <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-white p-1.5">
       {tabs.map((t) => (
-        <Link key={t.key} href={`${base}${base.includes('?') ? '&' : '?'}tab=${t.key}`}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm no-underline ${active === t.key ? 'border-brand-700 font-semibold text-brand-800' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+        <Link key={t.key} aria-current={active === t.key ? 'page' : undefined} href={`${base}${base.includes('?') ? '&' : '?'}tab=${t.key}`}
+          className={`rounded-lg px-4 py-2.5 text-sm no-underline ${active === t.key ? 'bg-brand-900 font-bold text-white shadow-sm' : 'font-medium text-slate-500 hover:bg-brand-50 hover:text-brand-900'}`}>
           {t.label}{t.count ? <span className="ml-1 rounded-full bg-slate-100 px-1.5 text-xs text-slate-600">{t.count}</span> : null}
         </Link>
       ))}

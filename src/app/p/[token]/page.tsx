@@ -1,3 +1,4 @@
+import BrandLogo from '@/components/BrandLogo';
 import Link from 'next/link';
 import { get } from '@/lib/db';
 import { getCase, specConfig, specialty } from '@/lib/cases';
@@ -15,9 +16,9 @@ export const dynamic = 'force-dynamic';
 
 function Frame({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-brand-900 px-4 py-4 text-white"><div className="mx-auto max-w-2xl"><div className="text-xl font-bold">Medicolex</div><div className="text-xs text-brand-200">Independent medical examination for your claim</div></div></header>
-      <main className="mx-auto max-w-2xl px-4 py-6">{title && <h1 className="mb-4">{title}</h1>}{children}</main>
+    <div className="min-h-screen bg-canvas">
+      <header className="patient-header"><div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-4"><BrandLogo /><span className="rounded-lg bg-accent-50 px-3 py-2 text-xs font-bold text-accent-600">Your patient portal</span></div></header>
+      <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">{title && <h1 className="mb-4">{title}</h1>}{children}</main>
       <footer className="mx-auto max-w-2xl px-4 pb-8 text-xs text-slate-500">Need help? Call {getSetting('support_phone')} or email {getSetting('support_email')}. Your information is held securely in the UK under UK GDPR.</footer>
     </div>
   );

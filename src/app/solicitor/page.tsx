@@ -18,7 +18,7 @@ export default async function SolicitorHome({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title={`Welcome, ${u.name.split(' ')[0]}`} subtitle="Your instructions and what happens next." actions={<Link href="/solicitor/cases/new" className="btn-primary">New instruction</Link>} />
       <Flash sp={sp} />
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-5">
         <Stat label="Open cases" value={n(`c.status NOT IN ('closed','cancelled','invoiced')`)} href="/solicitor/cases" />
         <Stat label="Awaiting client booking" value={n(`c.status IN ('awaiting_booking','dna')`)} href="/solicitor/cases?status=awaiting_booking" tone="amber" />
         <Stat label="Reports released" value={n(`c.status IN ('invoiced','post_report','closed')`)} href="/solicitor/cases?status=released" tone="green" />
