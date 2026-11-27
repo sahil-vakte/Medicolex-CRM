@@ -1,0 +1,10 @@
+node_modules
+.next
+data/*.db*
+storage/
+.env
+
+.tools/
+.deploy/
+data/patient-links.txt
+*.tsbuildinfo
