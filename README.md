@@ -202,3 +202,19 @@ To update code, prepare a new release, link the shared `.env`, run `npm ci` and 
 Deployment verification: production builds passed locally and on the server. HTTP checks passed for admin, solicitor, and doctor password/2FA login, dashboards, case lists, and logout, plus an encrypted document download and cases CSV export. The original business-data tables were compared against the backup and remained unchanged (12 users, 22 cases, 136 files). Login testing adds normal session, notification, and audit records. Browser visual testing was unavailable in the deployment session.
 
 The locked dependency audit reports 3 findings (2 high, 1 moderate), involving Nodemailer and PostCSS/Next. Major-version upgrades were not applied as part of this test deployment; SMTP is unconfigured. Review these dependencies before production use.
+
+
+## Domain setup (DNS pending)
+
+Requested addresses are `https://medicolex.co.uk` for the public website and `https://app.medicolex.co.uk` for the CRM.
+
+Server preparation completed on 27 November 2026:
+- Nginx virtual hosts for `medicolex.co.uk`, `www.medicolex.co.uk`, and `app.medicolex.co.uk` are installed on port 80.
+- The root-path CRM build runs as `medicolex-crm-app` on `127.0.0.1:3037`, from `/srv/medicolex-crm/domain-current` with `/srv/medicolex-crm/shared/domain.env`.
+- It uses the existing shared database, encrypted files, and encryption key. The original `/crm` service remains available until domain cutover is verified.
+- Direct Host-header checks returned HTTP 200 for the website and the CRM login; the root-path CRM production build passed.
+- The website repository Actions variable `SITE_URL` and server `NEXT_PUBLIC_SITE_URL` are set to `https://medicolex.co.uk`. Its static canonical URLs still require a new build after DNS/TLS setup.
+
+Required GoDaddy DNS changes: replace both existing apex A values with `92.205.160.39`, add `app A 92.205.160.39`, and retain `www CNAME medicolex.co.uk`.
+
+After DNS resolves correctly: obtain valid certificates using the webroot `/srv/medicolex-domains/acme`, enable HTTPS and HTTP-to-HTTPS redirects, rebuild/deploy the public website with its canonical URL (use a new release; the existing deployment script reuses directories keyed by commit), verify HTTPS login and file downloads, and then redirect the old CRM address to the new subdomain. Do not reset or reseed data.
